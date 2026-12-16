@@ -17,17 +17,17 @@ let package = Package(
         .package(
             name: "ZendeskSDKConversationKit",
             url: "https://github.com/zendesk/sdk_conversation_kit_ios",
-            from: "15.2.0"
+            from: "15.3.0"
         ),
         .package(
             name: "ZendeskSDKUIComponents",
             url: "https://github.com/zendesk/sdk_ui_components_ios",
-            from: "15.2.0"
+            from: "16.0.0"
         ),
         .package(
             name: "ZendeskSDK",
             url: "https://github.com/zendesk/sdk_zendesk_ios",
-            from: "3.20.0"
+            from: "3.21.0"
         ),
         .package(
             name: "ZendeskSDKCoreUtilities",
@@ -37,12 +37,12 @@ let package = Package(
         .package(
             name: "ZendeskSDKGuideKit",
             url: "https://github.com/zendesk/sdk_guide_kit_ios",
-            from: "2.13.0"
+            from: "2.14.0"
         ),
         .package(
             name: "ZendeskSDKAnalyticsKit",
             url: "https://github.com/zendesk/sdk_analytics_kit_ios",
-            from: "1.2.0"
+            from: "1.3.0"
         )
     ],
     targets: [

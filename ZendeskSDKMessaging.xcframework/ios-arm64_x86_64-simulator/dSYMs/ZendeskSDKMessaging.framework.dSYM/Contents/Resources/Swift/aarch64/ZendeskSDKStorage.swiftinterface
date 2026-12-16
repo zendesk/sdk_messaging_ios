@@ -1,16 +1,39 @@
 // swift-interface-format-version: 1.0
 // swift-compiler-version: Apple Swift version 6.2.3 effective-5.10 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)
-// swift-module-flags: -target arm64-apple-ios16.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name ZendeskSDKStorage
+// swift-module-flags: -target arm64-apple-ios16.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name ZendeskSDKStorage -package-name ZendeskSDKStorageCoordination
 // swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.3
 import Foundation
+import Security
 import Swift
 import ZendeskSDKLogger
 @_exported import ZendeskSDKStorage
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
+import os
+public struct DefaultSDKFileStorage {
+  public init()
+}
+public enum SDKStorageCleanupResult : Swift.Sendable {
+  case ready(pendingKeys: Swift.Set<Swift.String>)
+  case blocked
+  case fullClearPending
+}
+extension ZendeskSDKStorage.DefaultSDKFileStorage {
+  public var isFullClearComplete: Swift.Bool {
+    get
+  }
+  public func cleanupAllowsWrite(forKey key: Swift.String, in namespace: Swift.String) -> Swift.Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func performScopedRemoval(in namespace: Swift.String, forKey key: Swift.String? = nil, _ remove: (_ intentPersisted: Swift.Bool) -> Swift.Bool)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func retryScopedCleanup(in namespace: Swift.String, forKey key: Swift.String? = nil, removeNamespace: () -> Swift.Bool, removeKeys: (Swift.Set<Swift.String>) -> Swift.Set<Swift.String>) -> ZendeskSDKStorage.SDKStorageCleanupResult
+  #endif
+}
 public struct StorageBuilder {
   public init(namespace: Swift.String, type: ZendeskSDKStorage.StorageType)
+  public static func legacyFiles(in namespace: Swift.String) throws -> any ZendeskSDKStorage.ListableFileStorage
   public func build() throws -> any ZendeskSDKStorage.Storage
 }
 @propertyWrapper public class StorableValue<T> where T : Swift.Decodable, T : Swift.Encodable {
@@ -23,7 +46,7 @@ public struct StorageBuilder {
   #endif
   @objc deinit
 }
-public enum StorageType : Swift.String {
+public enum StorageType : Swift.String, Swift.Sendable {
   case basic
   case complex
   #if compiler(>=5.3) && $NonescapableTypes
@@ -59,8 +82,100 @@ public protocol Storage {
   func clearTemporaryStorage(for item: Swift.String?)
   #endif
 }
+public enum FileStorageReadResult<Value> {
+  case value(Value)
+  case notFound
+  case unreadable
+  case corrupt
+  case blocked
+}
+public protocol CheckedFileStorage : ZendeskSDKStorage.Storage {
+  func read<D>(forKey key: Swift.String, ofType type: D.Type) -> ZendeskSDKStorage.FileStorageReadResult<D> where D : Swift.Decodable, D : Swift.Encodable
+  func write<E>(_ object: E, forKey key: Swift.String) -> Swift.Bool where E : Swift.Decodable, E : Swift.Encodable
+}
+public struct FileStorageItem {
+  public let key: Swift.String
+  public let modificationDate: Foundation.Date
+}
+public enum FileStorageRemovalResult : Swift.Equatable, Swift.Sendable {
+  case removed
+  case unconfirmed
+  public static func == (a: ZendeskSDKStorage.FileStorageRemovalResult, b: ZendeskSDKStorage.FileStorageRemovalResult) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public protocol ListableFileStorage {
+  func items() -> ZendeskSDKStorage.FileStorageReadResult<[ZendeskSDKStorage.FileStorageItem]>
+  func readWithMetadata<D>(forKey key: Swift.String, ofType type: D.Type) -> ZendeskSDKStorage.FileStorageReadResult<(value: D, item: ZendeskSDKStorage.FileStorageItem)> where D : Swift.Decodable, D : Swift.Encodable
+  func remove(forKey key: Swift.String)
+  func clear()
+  #if compiler(>=5.3) && $NonescapableTypes
+  func removeExact(forKey key: Swift.String?) -> ZendeskSDKStorage.FileStorageRemovalResult
+  #endif
+}
+public enum SecureStorageSaveResult {
+  case saved
+  case unavailable
+  case failed
+  public static func == (a: ZendeskSDKStorage.SecureStorageSaveResult, b: ZendeskSDKStorage.SecureStorageSaveResult) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public enum SecureStorageReadResult<V> {
+  case value(V)
+  case notFound
+  case unavailable
+  case failed
+  case corrupt
+}
+public enum SecureStorageRemoveResult {
+  case removed
+  case unavailable
+  case failed
+  public static func == (a: ZendeskSDKStorage.SecureStorageRemoveResult, b: ZendeskSDKStorage.SecureStorageRemoveResult) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public struct SecureStorageItem : Swift.Sendable {
+  public let key: Swift.String
+  public let creationDate: Foundation.Date
+}
+public enum SecureStorageListResult {
+  case items([ZendeskSDKStorage.SecureStorageItem])
+  case unavailable
+  case failed
+}
+@_hasMissingDesignatedInitializers final public class SecureStorage : Swift.Sendable {
+  convenience public init()
+  final public func isProtectedDataUnavailable() -> Swift.Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func save<V>(_ value: V, forKey key: Swift.String? = nil, namespace: Swift.String) -> ZendeskSDKStorage.SecureStorageSaveResult where V : Swift.Decodable, V : Swift.Encodable
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func save<V>(_ value: V, forKey key: Swift.String?, namespace: Swift.String, originalCreationDate: Foundation.Date?) -> ZendeskSDKStorage.SecureStorageSaveResult where V : Swift.Decodable, V : Swift.Encodable
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func read<V>(forKey key: Swift.String? = nil, namespace: Swift.String, ofType _: V.Type) -> ZendeskSDKStorage.SecureStorageReadResult<V> where V : Swift.Decodable, V : Swift.Encodable
+  #endif
+  final public func list(namespace: Swift.String) -> ZendeskSDKStorage.SecureStorageListResult
+  final public func remove(forKey key: Swift.String, namespace: Swift.String) -> ZendeskSDKStorage.SecureStorageRemoveResult
+  final public func remove(namespace: Swift.String) -> ZendeskSDKStorage.SecureStorageRemoveResult
+  final public func removeAll() -> ZendeskSDKStorage.SecureStorageRemoveResult
+  @objc deinit
+}
 extension ZendeskSDKStorage.StorageType : Swift.Equatable {}
 extension ZendeskSDKStorage.StorageType : Swift.Hashable {}
 extension ZendeskSDKStorage.StorageType : Swift.RawRepresentable {}
 extension ZendeskSDKStorage.StorageError : Swift.Equatable {}
 extension ZendeskSDKStorage.StorageError : Swift.Hashable {}
+extension ZendeskSDKStorage.FileStorageRemovalResult : Swift.Hashable {}
+extension ZendeskSDKStorage.SecureStorageSaveResult : Swift.Equatable {}
+extension ZendeskSDKStorage.SecureStorageSaveResult : Swift.Hashable {}
+extension ZendeskSDKStorage.SecureStorageRemoveResult : Swift.Equatable {}
+extension ZendeskSDKStorage.SecureStorageRemoveResult : Swift.Hashable {}

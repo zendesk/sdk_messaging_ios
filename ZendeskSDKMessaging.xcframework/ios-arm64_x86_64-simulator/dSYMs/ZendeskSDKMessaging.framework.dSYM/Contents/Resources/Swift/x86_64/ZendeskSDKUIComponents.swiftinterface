@@ -129,16 +129,20 @@ public struct TextMessageRendering : Swift.Sendable, Swift.Equatable {
     }
   }
   public let message: Swift.String
-  public let richTextMessage: Swift.String?
   public let corners: UIKit.UIRectCorner?
   public let style: ZendeskSDKUIComponents.TextMessageStyle
   public let isAnimated: Swift.Bool
   public let messageStatus: ZendeskSDKUIComponents.TextMessageRendering.MessageStatus
   public let messageDirection: ZendeskSDKUIComponents.TextMessageRendering.MessageDirection
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(message: Swift.String = "", richTextMessage: Swift.String? = nil, corners: UIKit.UIRectCorner? = nil, style: ZendeskSDKUIComponents.TextMessageStyle = .default, isAnimated: Swift.Bool = true, messageStatus: ZendeskSDKUIComponents.TextMessageRendering.MessageStatus = .pending, messageDirection: ZendeskSDKUIComponents.TextMessageRendering.MessageDirection = .outbound)
+  public init(message: Swift.String = "", richTextAttributedString: Foundation.NSAttributedString? = nil, corners: UIKit.UIRectCorner? = nil, style: ZendeskSDKUIComponents.TextMessageStyle = .default, isAnimated: Swift.Bool = true, messageStatus: ZendeskSDKUIComponents.TextMessageRendering.MessageStatus = .pending, messageDirection: ZendeskSDKUIComponents.TextMessageRendering.MessageDirection = .outbound)
   #endif
   public static func == (a: ZendeskSDKUIComponents.TextMessageRendering, b: ZendeskSDKUIComponents.TextMessageRendering) -> Swift.Bool
+}
+extension ZendeskSDKUIComponents.TextMessageStyle {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func richTextAttributedString(fromHTML html: Swift.String, traitCollection: UIKit.UITraitCollection = .current) -> Foundation.NSAttributedString?
+  #endif
 }
 public struct ArticleAttachmentButtonStyle : Swift.Sendable, Swift.Equatable, Swift.Hashable {
   public let backgroundColor: UIKit.UIColor
@@ -868,14 +872,14 @@ extension ZendeskSDKUIComponents.ConnectionBannerViewStyle {
 public struct ImageMessageViewRendering {
   public let animatableImage: ZendeskSDKUIComponents.AnimatableImage
   public let messageText: Swift.String?
-  public let richTextMessage: Swift.String?
+  public let richTextAttributedString: Foundation.NSAttributedString?
   public let imagePlaceHolderText: Swift.String?
   public let corners: UIKit.UIRectCorner?
   public let style: ZendeskSDKUIComponents.ImageMessageViewStyle
   public let state: ZendeskSDKUIComponents.ImageMessageViewState
   public let customButtonRenderings: [ZendeskSDKUIComponents.CustomButtonRendering]
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(animatableImage: ZendeskSDKUIComponents.AnimatableImage = .empty, messageText: Swift.String? = nil, richTextMessage: Swift.String? = nil, imagePlaceHolderText: Swift.String? = nil, corners: UIKit.UIRectCorner? = .allCorners, style: ZendeskSDKUIComponents.ImageMessageViewStyle = .default, state: ZendeskSDKUIComponents.ImageMessageViewState = .normal, customButtonRenderings: [ZendeskSDKUIComponents.CustomButtonRendering] = [])
+  public init(animatableImage: ZendeskSDKUIComponents.AnimatableImage = .empty, messageText: Swift.String? = nil, richTextAttributedString: Foundation.NSAttributedString? = nil, imagePlaceHolderText: Swift.String? = nil, corners: UIKit.UIRectCorner? = .allCorners, style: ZendeskSDKUIComponents.ImageMessageViewStyle = .default, state: ZendeskSDKUIComponents.ImageMessageViewState = .normal, customButtonRenderings: [ZendeskSDKUIComponents.CustomButtonRendering] = [])
   #endif
 }
 public struct UnreadBannerViewRendering {

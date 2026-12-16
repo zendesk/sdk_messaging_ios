@@ -1,6 +1,6 @@
 // swift-interface-format-version: 1.0
 // swift-compiler-version: Apple Swift version 6.2.3 effective-5.10 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)
-// swift-module-flags: -target arm64-apple-ios16.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name ZendeskSDKConversationKit
+// swift-module-flags: -target arm64-apple-ios16.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name ZendeskSDKConversationKit -package-name ZendeskSDKStorageCoordination
 // swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.3
 import Combine
 import CoreTelephony
@@ -19,6 +19,7 @@ import ZendeskSDKStorage
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
+import os
 final public class FormResponseMessageContent : Swift.Codable, ZendeskSDKConversationKit.Content, Swift.Equatable, Swift.Hashable {
   final public var type: ZendeskSDKConversationKit.MessageType {
     get
@@ -257,6 +258,9 @@ final public class DefaultConversationKitBuilder : ZendeskSDKConversationKit.Con
   final public func build(with settingsParameters: ZendeskSDKConversationKit.SettingsParameters, callbackQueue: Dispatch.DispatchQueue = .main) -> any ZendeskSDKConversationKit.ConversationKit
   final public func setup(authDelegate: any ZendeskSDKConversationKit.AuthenticationDelegate)
   @objc deinit
+}
+extension ZendeskSDKConversationKit.DefaultConversationKitBuilder {
+  public static func clearPreferences()
 }
 public enum Subrole : Swift.Int, Swift.Codable {
   public typealias RawValue = Swift.String
@@ -508,6 +512,9 @@ public enum ConversationKitError : Foundation.LocalizedError, Foundation.CustomN
   case failedToDecodeJWT
   case expiredJWT
   case sessionInvalidated
+  case storageUnavailable
+  case storageFailure
+  case proactiveMessageUnavailable
   public static var errorDomain: Swift.String {
     get
   }
